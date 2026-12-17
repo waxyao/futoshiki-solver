@@ -8,7 +8,6 @@ import sys
 # After propagation, hidden singles in rows/columns are assigned too.
 
 PEERS = {}
-UNITS = {}
 
 
 def tables(n):
@@ -124,16 +123,17 @@ def solve(n, grid, ineq):
             dom[found] = found_bit
             if not propagate(dom, [found]):
                 return None
-        # MRV branch
+        # MRV branch; ties go to the cell with most inequality neighbours,
+        # which prunes the subtree earliest.
         best = -1
         best_cnt = 99
+        best_deg = -1
         for i, d in enumerate(dom):
             c = d.bit_count()
-            if 1 < c < best_cnt:
+            if 1 < c < best_cnt or (c == best_cnt and len(adj[i]) > best_deg):
                 best_cnt = c
+                best_deg = len(adj[i])
                 best = i
-                if c == 2:
-                    break
         if best < 0:
             return dom
         d = dom[best]
